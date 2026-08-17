@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Spaceify Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-primary: #032749;
+    --bg-secondary: #04305a;
+    --bg-tertiary: #1a1a1a;
+    --bg-card: #042d52;
+    --text-primary: #fefdfa;
+    --text-secondary: #a89e94;
+    --text-muted: #6b6360;
+    --accent: #d4b969;
+    --accent-light: #dbb08a;
+    --accent-dark: #b89d4e;
+    --gold: #d4a853;
+    --border: rgba(200, 149, 108, 0.15);
+    --border-light: rgba(245, 240, 235, 0.06);
+    --ff: 'DM Sans', -apple-system, sans-serif;
+    --transition: cubic-bezier(0.23, 1, 0.32, 1);
+    --success: #4ade80;
+    --danger: #f87171;
+}
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+    font-family: var(--ff);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+    min-height: 100vh;
+}
+a { text-decoration: none; color: inherit; }
+.login-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+}
+.login-box {
+    width: 100%;
+    max-width: 400px;
+    padding: 3rem;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+}
+.login-logo {
+    text-align: center;
+    margin-bottom: 2.5rem;
+}
+.login-logo h1 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+.login-logo p {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-top: 0.3rem;
+}
+.login-field {
+    margin-bottom: 1.5rem;
+}
+.login-field label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+.login-field input {
+    width: 100%;
+    padding: 0.9rem 1rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--ff);
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.3s;
+}
+.login-field input:focus { border-color: var(--accent); }
+.login-btn {
+    width: 100%;
+    padding: 1rem;
+    background: var(--accent);
+    color: var(--bg-primary);
+    font-family: var(--ff);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+.login-btn:hover { background: var(--accent-dark); }
+.login-error {
+    color: var(--danger);
+    font-size: 0.8rem;
+    text-align: center;
+    margin-top: 1rem;
+    display: none;
+}
+.admin { display: none; }
+.admin.active { display: flex; }
+.admin-sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border-light);
+    padding: 2rem 0;
+    overflow-y: auto;
+    z-index: 100;
+}
+.admin-sidebar-logo {
+    padding: 0 1.5rem;
+    margin-bottom: 2rem;
+}
+.admin-sidebar-logo h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.admin-sidebar-logo span {
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.admin-nav {
+    list-style: none;
+}
+.admin-nav li a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.85rem 1.5rem;
+    font-size: 0.82rem;
+    font-weight: 400;
+    color: var(--text-muted);
+    transition: all 0.3s;
+    border-left: 2px solid transparent;
+}
+.admin-nav li a:hover,
+.admin-nav li a.active {
+    color: var(--text-primary);
+    background: rgba(200,149,108,0.05);
+    border-left-color: var(--accent);
+}
+.admin-nav li a .nav-icon {
+    width: 18px;
+    text-align: center;
+    font-size: 0.9rem;
+}
+.admin-main {
+    margin-left: 260px;
+    padding: 2rem 3rem;
+    min-height: 100vh;
+    flex: 1;
+}
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border-light);
+}
+.admin-header h2 {
+    font-size: 1.5rem;
+    font-weight: 300;
+    letter-spacing: 0.05em;
+}
+.admin-header-actions {
+    display: flex;
+    gap: 1rem;
+}
+.admin-btn {
+    padding: 0.7rem 1.5rem;
+    font-family: var(--ff);
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.admin-btn-primary {
+    background: var(--accent);
+    color: var(--bg-primary);
+}
+.admin-btn-primary:hover { background: var(--accent-dark); }
+.admin-btn-primary.saving {
+    pointer-events: none;
+    opacity: 0.7;
+    position: relative;
+}
+.admin-btn-primary.saving::after {
+    content: '';
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--bg-primary);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    display: inline-block;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.admin-btn-outline {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+}
+.admin-btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+.admin-btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(248,113,113,0.3);
+}
+.admin-btn-danger:hover { background: rgba(248,113,113,0.1); }
+.admin-panel { display: none; }
+.admin-panel.active { display: block; }
+.admin-section {
+    background: var(--bg-card);
+    border: 1px solid var(--border-light);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+.admin-section h3 {
+    font-size: 0.95rem;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border-light);
+    color: var(--accent);
+}
+.admin-field {
+    margin-bottom: 1.2rem;
+}
+.admin-field label {
+    display: block;
+    font-size: 0.65rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.4rem;
+}
+.admin-field input,
+.admin-field textarea,
+.admin-field select {
+    width: 100%;
+    padding: 0.8rem 1rem;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-family: var(--ff);
+    font-size: 0.88rem;
+    font-weight: 300;
+    outline: none;
+    transition: border-color 0.3s;
+}
+.admin-field input:focus,
+.admin-field textarea:focus { border-color: var(--accent); }
+.admin-field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+.admin-field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+.admin-field small {
+    display: block;
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    margin-top: 0.3rem;
+}
+.admin-file-upload {
+    position: relative;
+    border: 1px dashed var(--border);
+    padding: 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.3s, background 0.3s;
+}
+.admin-file-upload:hover {
+    border-color: var(--accent);
+    background: rgba(200,149,108,0.03);
+}
+.admin-file-upload input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+.admin-file-upload p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+.admin-file-upload p strong {
+    color: var(--accent);
+}
+.admin-file-preview {
+    margin-top: 0.8rem;
+    max-width: 200px;
+    max-height: 150px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    display: none;
+}
+.admin-card-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+.admin-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-light);
+    padding: 1.5rem;
+}
+.admin-card h4 {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+}
+.toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    padding: 1rem 2rem;
+    font-family: var(--ff);
+    font-size: 0.82rem;
+    font-weight: 400;
+    border: 1px solid;
+    z-index: 10000;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.4s var(--transition);
+    pointer-events: none;
+}
+.toast.show {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+.toast-success {
+    background: rgba(10,10,10,0.95);
+    border-color: var(--success);
+    color: var(--success);
+}
+.toast-error {
+    background: rgba(10,10,10,0.95);
+    border-color: var(--danger);
+    color: var(--danger);
+}
+.admin-mobile-toggle {
+    display: none;
+    position: fixed;
+    top: 1rem;
+    left: 1rem;
+    z-index: 200;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+}
+@media (max-width: 768px) {
+    .admin-sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.3s var(--transition);
+        width: 260px;
+    }
+    .admin-sidebar.open { transform: translateX(0); }
+    .admin-main { margin-left: 0; padding: 1.2rem; padding-top: 4.5rem; }
+    .admin-mobile-toggle { display: flex; }
+    .admin-card-grid { grid-template-columns: 1fr; }
+    .admin-field-row { grid-template-columns: 1fr; }
+    .admin-header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .admin-header h2 { font-size: 1.2rem; }
+    .admin-header-actions { flex-wrap: wrap; gap: 0.5rem; width: 100%; }
+    .admin-header-actions .admin-btn { flex: 1; min-width: 120px; text-align: center; padding: 0.6rem 0.8rem; font-size: 0.6rem; }
+    .admin-section { padding: 1.2rem; margin-bottom: 1.2rem; }
+    .admin-section h3 { font-size: 0.85rem; }
+    .admin-field label { font-size: 0.6rem; }
+    .admin-field input,
+    .admin-field textarea,
+    .admin-field select { font-size: 0.82rem; padding: 0.7rem 0.8rem; }
+    .admin-card { padding: 1.2rem; }
+    .admin-card h4 { font-size: 0.7rem; }
+    .admin-file-upload { padding: 1rem; }
+    .admin-file-upload p { font-size: 0.7rem; }
+    .admin-file-preview { max-width: 150px; max-height: 120px; }
+    .admin-btn { padding: 0.6rem 1rem; font-size: 0.6rem; }
+    .toast { bottom: 1rem; right: 1rem; left: 1rem; font-size: 0.75rem; padding: 0.8rem 1rem; }
+    .login-box { padding: 2rem 1.5rem; }
+    .login-logo h1 { font-size: 1.2rem; }
+}
+@media (max-width: 480px) {
+    .admin-main { padding: 1rem; padding-top: 4rem; }
+    .admin-header-actions .admin-btn { min-width: 100%; }
+    .admin-section { padding: 1rem; }
+    .admin-field input,
+    .admin-field textarea { font-size: 0.8rem; padding: 0.6rem 0.7rem; }
+    .admin-card { padding: 1rem; }
+    .admin-sidebar-logo h2 { font-size: 1rem; }
+    .admin-nav li a { font-size: 0.78rem; padding: 0.75rem 1.2rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="login-screen" id="loginScreen">
+    <div class="login-box">
+        <div class="login-logo">
+            <h1>Spaceify</h1>
+            <p>Admin Panel</p>
+        </div>
+        <div class="login-field">
+            <label>Username</label>
+            <input type="text" id="loginUser" placeholder="Enter username" autocomplete="off">
+        </div>
+        <div class="login-field">
+            <label>Password</label>
+            <input type="password" id="loginPass" placeholder="Enter password">
+        </div>
+        <button class="login-btn" onclick="doLogin()">Sign In</button>
+        <div class="login-error" id="loginError">Invalid username or password</div>
+    </div>
+</div>
+
+<div class="admin" id="adminDash">
+    <div class="admin-mobile-toggle" id="sidebarToggle" onclick="toggleSidebar()">&#9776;</div>
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="admin-sidebar-logo">
+            <h2>Spaceify</h2>
+            <span>Admin Panel</span>
+        </div>
+        <ul class="admin-nav" id="adminNav">
+            <li><a href="#" data-panel="hero" class="active"><span class="nav-icon">&#9733;</span> Hero Section</a></li>
+            <li><a href="#" data-panel="about"><span class="nav-icon">&#9737;</span> About</a></li>
+            <li><a href="#" data-panel="services"><span class="nav-icon">&#9881;</span> Services</a></li>
+            <li><a href="#" data-panel="portfolio"><span class="nav-icon">&#9635;</span> Portfolio</a></li>
+            <li><a href="#" data-panel="process"><span class="nav-icon">&#10147;</span> Process</a></li>
+            <li><a href="#" data-panel="founder"><span class="nav-icon">&#9998;</span> Founder</a></li>
+            <li><a href="#" data-panel="testimonials"><span class="nav-icon">&#10077;</span> Testimonials</a></li>
+            <li><a href="#" data-panel="contact"><span class="nav-icon">&#9993;</span> Contact</a></li>
+            <li><a href="#" data-panel="seo"><span class="nav-icon">&#128269;</span> SEO</a></li>
+            <li><a href="#" data-panel="enquiries"><span class="nav-icon">&#128172;</span> Enquiries</a></li>
+        </ul>
+    </aside>
+
+    <main class="admin-main">
+        <div class="admin-header">
+            <h2 id="panelTitle">Hero Section</h2>
+            <div class="admin-header-actions">
+                <button class="admin-btn admin-btn-primary" onclick="saveAll()">Save All Changes</button>
+                <button class="admin-btn admin-btn-outline" onclick="previewSite()">Preview Site</button>
+                <button class="admin-btn admin-btn-danger" onclick="resetAll()">Reset to Default</button>
+            </div>
+        </div>
+
+        <div class="admin-panel active" id="panel-hero">
+            <div class="admin-section">
+                <h3>Hero Video</h3>
+                <div class="admin-field">
+                    <label>Hero Video File</label>
+                    <div class="admin-file-upload">
+                        <input type="file" accept="video/mp4" onchange="handleFilePreview(this, 'heroVideoPreview', 'heroVideo')">
+                        <p>Click to upload <strong>MP4 video</strong><br>Recommended: 1920x1080, under 8MB, 15-30s loop</p>
+                    </div>
+                    <small>Place your video at: assets/videos/hero-video.mp4</small>
+                </div>
+                <div class="admin-field">
+                    <label>Hero Poster Image (Video Fallback)</label>
+                    <div class="admin-file-upload">
+                        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'heroPosterPreview', 'heroPoster')">
+                        <p>Click to upload <strong>poster image</strong><br>Recommended: 1920x1080, JPG</p>
+                    </div>
+                    <img class="admin-file-preview" id="heroPosterPreview">
+                </div>
+            </div>
+            <div class="admin-section">
+                <h3>Hero Content</h3>
+                <div class="admin-field">
+                    <label>Tagline (above heading)</label>
+                    <input type="text" id="f-hero-tag" value="Interior Design & Architecture">
+                </div>
+                <div class="admin-field">
+                    <label>Heading Line 1</label>
+                    <input type="text" id="f-hero-line1" value="Where Space">
+                    <small>"Space" will automatically be styled in accent italic</small>
+                </div>
+                <div class="admin-field">
+                    <label>Heading Line 2</label>
+                    <input type="text" id="f-hero-line2" value="Meets Your">
+                </div>
+                <div class="admin-field">
+                    <label>Heading Line 3</label>
+                    <input type="text" id="f-hero-line3" value="Identity.">
+                </div>
+                <div class="admin-field">
+                    <label>Description</label>
+                    <textarea id="f-hero-desc" rows="3">We transform ordinary spaces into extraordinary experiences. Crafting bespoke interiors across Pune & Kolhapur that reflect your personality, lifestyle, and aspirations.</textarea>
+                </div>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>Projects Count</label>
+                        <input type="number" id="f-hero-projects" value="5">
+                    </div>
+                    <div class="admin-field">
+                        <label>Happy Clients Count</label>
+                        <input type="number" id="f-hero-clients" value="7">
+                    </div>
+                </div>
+                <div class="admin-field">
+                    <label>Cities Served Count</label>
+                    <input type="number" id="f-hero-cities" value="3">
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="panel-about">
+            <div class="admin-section">
+                <h3>About Image</h3>
+                <div class="admin-field">
+                    <div class="admin-file-upload">
+                        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'aboutImgPreview', 'aboutImage')">
+                        <p>Click to upload <strong>about image</strong><br>Recommended: 800x1067 (3:4), JPG/WebP</p>
+                    </div>
+                    <img class="admin-file-preview" id="aboutImgPreview">
+                </div>
+                <div class="admin-field">
+                    <label>Years of Experience</label>
+                    <input type="text" id="f-about-years" value="5+">
+                </div>
+            </div>
+            <div class="admin-section">
+                <h3>About Text</h3>
+                <div class="admin-field">
+                    <label>Heading</label>
+                    <textarea id="f-about-heading" rows="2">We don't just design spaces. We design how you feel inside them.</textarea>
+                    <small>Text between "design" and "inside" will be accent-styled</small>
+                </div>
+                <div class="admin-field">
+                    <label>Paragraph 1</label>
+                    <textarea id="f-about-p1" rows="3">Spaceify Design Studio was born from a simple belief — every space has a story waiting to be told. Founded by Niranjan Jadhav in Pune with roots in Kolhapur, we bring the warmth of Maharashtrian craftsmanship together with contemporary global design sensibilities.</textarea>
+                </div>
+                <div class="admin-field">
+                    <label>Paragraph 2</label>
+                    <textarea id="f-about-p2" rows="3">We specialize in creating interiors that are deeply personal, functionally brilliant, and aesthetically timeless. Whether it's your dream home, a vibrant office, or a statement retail space — we make it uniquely yours.</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="panel-services">
+            <div class="admin-section">
+                <h3>Services Section</h3>
+                <div class="admin-field">
+                    <label>Section Title</label>
+                    <input type="text" id="f-services-title" value="Crafting Every Dimension of Your Space">
+                </div>
+                <div class="admin-field">
+                    <label>Section Description</label>
+                    <textarea id="f-services-desc" rows="2">From concept sketches to the final reveal, we offer comprehensive design solutions tailored to the Indian lifestyle and modern aesthetics.</textarea>
+                </div>
+            </div>
+            <div class="admin-card-grid" id="servicesCards"></div>
+            <button class="admin-btn admin-btn-outline" style="margin-top:1.5rem;" onclick="addService()">+ Add Service</button>
+        </div>
+
+        <div class="admin-panel" id="panel-portfolio">
+            <div class="admin-section">
+                <h3>Portfolio Section</h3>
+                <div class="admin-field">
+                    <label>Section Title</label>
+                    <input type="text" id="f-portfolio-title" value="The Proof Lives in Our Creations">
+                </div>
+            </div>
+            <div class="admin-card-grid" id="portfolioCards"></div>
+            <button class="admin-btn admin-btn-outline" style="margin-top:1.5rem;" onclick="addProject()">+ Add Project</button>
+        </div>
+
+        <div class="admin-panel" id="panel-process">
+            <div class="admin-section">
+                <h3>Process Section</h3>
+                <div class="admin-field">
+                    <label>Section Title</label>
+                    <input type="text" id="f-process-title" value="From Vision to Reality">
+                </div>
+            </div>
+            <div class="admin-card-grid" id="processCards"></div>
+        </div>
+
+        <div class="admin-panel" id="panel-founder">
+            <div class="admin-section">
+                <h3>Founder Photo</h3>
+                <div class="admin-field">
+                    <div class="admin-file-upload">
+                        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'founderImgPreview', 'founderImage')">
+                        <p>Click to upload <strong>founder photo</strong><br>Recommended: 600x800 (3:4), JPG/WebP</p>
+                    </div>
+                    <img class="admin-file-preview" id="founderImgPreview">
+                </div>
+            </div>
+            <div class="admin-section">
+                <h3>Founder Details</h3>
+                <div class="admin-field">
+                    <label>Quote</label>
+                    <textarea id="f-founder-quote" rows="2">I believe every space has a soul. My job is to find it, refine it, and bring it to life — one detail at a time.</textarea>
+                </div>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>Name</label>
+                        <input type="text" id="f-founder-name" value="Niranjan Jadhav">
+                    </div>
+                    <div class="admin-field">
+                        <label>Role</label>
+                        <input type="text" id="f-founder-role" value="Founder & Principal Designer">
+                    </div>
+                </div>
+                <div class="admin-field">
+                    <label>Bio</label>
+                    <textarea id="f-founder-bio" rows="4">With a deep passion for design and an eye for detail, Niranjan founded Spaceify Design Studio to create spaces that go beyond aesthetics. Growing up between Pune's urban energy and Kolhapur's rich artistic heritage, he brings a unique blend of modern sophistication and rooted craftsmanship to every project. His approach combines functionality with emotion — ensuring that every space not only looks stunning but truly feels like home.</textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="panel-testimonials">
+            <div class="admin-section">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <h3 style="margin-bottom:0;padding-bottom:0;border-bottom:none;">Testimonials</h3>
+                    <button class="admin-btn admin-btn-primary" style="padding:0.5rem 1rem;font-size:0.6rem;" onclick="addTestimonial()">+ Add Testimonial</button>
+                </div>
+            </div>
+            <div class="admin-card-grid" id="testimonialCards"></div>
+        </div>
+
+        <div class="admin-panel" id="panel-contact">
+            <div class="admin-section">
+                <h3>Contact Details</h3>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>Pune Office Address</label>
+                        <input type="text" id="f-contact-pune" value="Pune, Maharashtra, India">
+                    </div>
+                    <div class="admin-field">
+                        <label>Kolhapur Office Address</label>
+                        <input type="text" id="f-contact-kolhapur" value="Kolhapur, Maharashtra, India">
+                    </div>
+                </div>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>Phone / WhatsApp</label>
+                        <input type="text" id="f-contact-phone" value="+91 9XXX-XXX-XXX">
+                    </div>
+                    <div class="admin-field">
+                        <label>Email</label>
+                        <input type="email" id="f-contact-email" value="hello@spaceifydesign.studio">
+                    </div>
+                </div>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>WhatsApp Number (for floating button)</label>
+                        <input type="text" id="f-contact-wa" value="918390992502">
+                        <small>Numbers only, with country code, no + or spaces</small>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-section">
+                <h3>Social Media Links</h3>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>Instagram URL</label>
+                        <input type="url" id="f-social-ig" placeholder="https://instagram.com/yourpage">
+                    </div>
+                    <div class="admin-field">
+                        <label>Facebook URL</label>
+                        <input type="url" id="f-social-fb" placeholder="https://facebook.com/yourpage">
+                    </div>
+                </div>
+                <div class="admin-field-row">
+                    <div class="admin-field">
+                        <label>LinkedIn URL</label>
+                        <input type="url" id="f-social-in" placeholder="https://linkedin.com/company/yourpage">
+                    </div>
+                    <div class="admin-field">
+                        <label>YouTube URL</label>
+                        <input type="url" id="f-social-yt" placeholder="https://youtube.com/@yourchannel">
+                    </div>
+                </div>
+                <div class="admin-field">
+                    <label>Pinterest URL</label>
+                    <input type="url" id="f-social-pi" placeholder="https://pinterest.com/yourpage">
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="panel-seo">
+            <div class="admin-section">
+                <h3>SEO Settings</h3>
+                <div class="admin-field">
+                    <label>Page Title</label>
+                    <input type="text" id="f-seo-title" value="Spaceify Design Studio | Where Space Meets Identity">
+                </div>
+                <div class="admin-field">
+                    <label>Meta Description</label>
+                    <textarea id="f-seo-desc" rows="2">Spaceify Design Studio - Premium Interior Design & Architecture firm in Pune & Kolhapur, Maharashtra. Transform your spaces with award-winning design.</textarea>
+                    <small>Keep under 160 characters for best results</small>
+                </div>
+                <div class="admin-field">
+                    <label>Meta Keywords</label>
+                    <textarea id="f-seo-keywords" rows="2">interior designer pune, interior design kolhapur, best interior designer maharashtra, luxury interiors pune, home interior design, office interior design, spaceify design studio</textarea>
+                </div>
+                <div class="admin-field">
+                    <label>OG Image</label>
+                    <div class="admin-file-upload">
+                        <input type="file" accept="image/*" onchange="handleImagePreview(this, 'ogImgPreview', 'ogImage')">
+                        <p>Click to upload <strong>social preview image</strong><br>Recommended: 1200x630, JPG</p>
+                    </div>
+                    <img class="admin-file-preview" id="ogImgPreview">
+                </div>
+            </div>
+        </div>
+
+        <div class="admin-panel" id="panel-enquiries">
+            <div class="admin-section">
+                <h3>Customer Enquiries</h3>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.5rem;">All enquiries submitted through the contact form appear here. Requires Firebase connection.</p>
+                <div id="enquiriesList" style="display:flex;flex-direction:column;gap:1rem;">
+                    <p style="color:var(--text-muted);font-size:0.82rem;">Loading enquiries...</p>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+var FIREBASE_CONFIG = {
+    apiKey: "AIzaSyCWizRI7lmbSYd_xdLj7_-JRRImu_acVgc",
+    authDomain: "spaceify-website.firebaseapp.com",
+    databaseURL: "https://spaceify-website-default-rtdb.firebaseio.com",
+    projectId: "spaceify-website",
+    storageBucket: "spaceify-website.firebasestorage.app",
+    messagingSenderId: "890260855051",
+    appId: "1:890260855051:web:7bd122a95c66806257aa0e"
+};
+var firebaseReady = false;
+var db = null;
+try {
+    firebase.initializeApp(FIREBASE_CONFIG);
+    db = firebase.database();
+    firebaseReady = true;
+} catch(e) { firebaseReady = false; }
+
+var ADMIN_USER = 'admin';
+var ADMIN_PASS = 'spaceify2026';
+
+var defaultServices = [
+    { title: 'Residential Interiors', desc: 'Complete home transformation — living rooms, bedrooms, kitchens, and beyond. We design homes that feel like a warm embrace, perfectly tailored to your family\'s life.' },
+    { title: 'Commercial Design', desc: 'Offices, retail stores, restaurants & showrooms designed for impact. Spaces that boost productivity, elevate brand identity, and leave lasting impressions.' },
+    { title: 'Architecture', desc: 'Building design from ground up. Architectural plans that are structurally sound, aesthetically powerful, and aligned with local regulations and Vastu principles.' },
+    { title: 'Modular Kitchens', desc: 'Custom-built modular kitchens designed for the Indian cooking style — with smart storage, premium materials, and layouts that make everyday cooking a delight.' },
+    { title: '3D Visualization', desc: 'Photorealistic 3D renders and virtual walkthroughs that let you experience your space before a single brick is laid. See your dream come alive on screen first.' },
+    { title: 'Turnkey Execution', desc: 'From design to demolition to the final coat of paint — we handle complete project execution. Hand us the keys and walk into a finished masterpiece.' }
+];
+
+var defaultPortfolio = [
+    { name: 'The Koregaon Park Residence', category: 'Residential', location: 'Pune, Maharashtra' },
+    { name: 'Zenith Co-working Hub', category: 'Commercial', location: 'Hinjewadi, Pune' },
+    { name: 'The Panhala Farmhouse', category: 'Bungalow', location: 'Kolhapur, Maharashtra' },
+    { name: 'Culinary Canvas Kitchen', category: 'Modular Kitchen', location: 'Baner, Pune' },
+    { name: 'Heritage Villa Renovation', category: 'Villa', location: 'Kolhapur, Maharashtra' },
+    { name: 'Serenity 3BHK Home', category: 'Residential', location: 'Wakad, Pune' }
+];
+
+var defaultProcess = [
+    { title: 'Discovery', desc: 'We start with an in-depth consultation and site visit to understand your requirements, lifestyle, budget, and design preferences.' },
+    { title: 'Design', desc: 'Our team creates detailed concepts, 3D visualizations, material mood boards, and a comprehensive design plan for your approval.' },
+    { title: 'Execution', desc: 'Skilled craftsmen bring the design to life with premium materials, on-site supervision, and weekly progress updates to keep you informed.' },
+    { title: 'Handover', desc: 'Walk into your finished space. We ensure every detail is perfect before handing over the keys to your dream space.' }
+];
+
+var defaultTestimonials = [
+    { name: 'Rajesh & Kavita', initials: 'RK', location: 'Kothrud, Pune', text: 'Spaceify transformed our 2BHK into something we see in magazines. Niranjan understood our taste perfectly. The modular kitchen design is a game-changer for our daily cooking!' },
+    { name: 'Amit Patwardhan', initials: 'AP', location: 'Hinjewadi, Pune', text: 'Our office redesign by Spaceify boosted team morale overnight. The space is functional, beautiful, and our clients always compliment it. Best investment we made.' },
+    { name: 'Snehal Deshmukh', initials: 'SD', location: 'Rajarampuri, Kolhapur', text: 'From Kolhapur, getting good interior designers was always a challenge. Spaceify changed that. They handled everything — design, execution, Vastu — all on time and on budget!' }
+];
+
+function doLogin() {
+    var u = document.getElementById('loginUser').value;
+    var p = document.getElementById('loginPass').value;
+    if (u === ADMIN_USER && p === ADMIN_PASS) {
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('adminDash').classList.add('active');
+        loadSavedData();
+        buildDynamicCards();
+        loadExistingImages();
+    } else {
+        document.getElementById('loginError').style.display = 'block';
+    }
+}
+
+document.getElementById('loginPass').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') doLogin();
+});
+
+function toggleSidebar() {
+    document.getElementById('adminSidebar').classList.toggle('open');
+}
+
+document.querySelectorAll('.admin-nav a').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        var panel = this.getAttribute('data-panel');
+        document.querySelectorAll('.admin-nav a').forEach(function(a) { a.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('.admin-panel').forEach(function(p) { p.classList.remove('active'); });
+        document.getElementById('panel-' + panel).classList.add('active');
+        document.getElementById('panelTitle').textContent = this.textContent.trim();
+        document.getElementById('adminSidebar').classList.remove('open');
+    });
+});
+
+var currentServices = JSON.parse(JSON.stringify(defaultServices));
+var currentPortfolio = JSON.parse(JSON.stringify(defaultPortfolio));
+
+function renderServices() {
+    var html = '';
+    currentServices.forEach(function(s, i) {
+        html += '<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>Service 0' + (i+1) + '</h4><button class="admin-btn admin-btn-danger" style="padding:0.4rem 0.8rem;font-size:0.55rem;" onclick="deleteService(' + i + ')">Delete</button></div>' +
+            '<div class="admin-field"><div class="admin-file-upload"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'svcPrev' + i + '\', \'service' + (i+1) + '\')"><p>Upload <strong>background image</strong></p></div><img class="admin-file-preview" id="svcPrev' + i + '" style="aspect-ratio:16/9;"></div>' +
+            '<div class="admin-field"><label>Title</label><input type="text" id="f-svc-title-' + i + '" value="' + escapeAttr(s.title) + '"></div>' +
+            '<div class="admin-field"><label>Description</label><textarea id="f-svc-desc-' + i + '" rows="3">' + escapeHTML(s.desc) + '</textarea></div></div>';
+    });
+    document.getElementById('servicesCards').innerHTML = html;
+}
+
+function renderPortfolio() {
+    var html = '';
+    currentPortfolio.forEach(function(p, i) {
+        html += '<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>Project 0' + (i+1) + '</h4><button class="admin-btn admin-btn-danger" style="padding:0.4rem 0.8rem;font-size:0.55rem;" onclick="deleteProject(' + i + ')">Delete</button></div>' +
+            '<div class="admin-field"><div class="admin-file-upload"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'projPrev' + i + '\', \'project' + (i+1) + '\')"><p>Upload <strong>project image</strong><br>1200x750px</p></div><img class="admin-file-preview" id="projPrev' + i + '"></div>' +
+            '<div class="admin-field"><label>Name</label><input type="text" id="f-proj-name-' + i + '" value="' + escapeAttr(p.name) + '"></div>' +
+            '<div class="admin-field"><label>Category</label><input type="text" id="f-proj-cat-' + i + '" value="' + escapeAttr(p.category) + '"></div>' +
+            '<div class="admin-field"><label>Location</label><input type="text" id="f-proj-loc-' + i + '" value="' + escapeAttr(p.location) + '"></div>' +
+            '<div class="admin-field"><label>Description</label><textarea id="f-proj-desc-' + i + '" rows="3">' + escapeHTML(p.desc || '') + '</textarea></div>' +
+            '<div class="admin-field"><label>Scope (e.g. Full Interior)</label><input type="text" id="f-proj-scope-' + i + '" value="' + escapeAttr(p.scope || 'Full Interior') + '"></div>' +
+            '<div class="admin-field"><label>Area (e.g. 2500 sq.ft)</label><input type="text" id="f-proj-area-' + i + '" value="' + escapeAttr(p.area || '') + '"></div>' +
+            '<div class="admin-field"><label>Status</label><input type="text" id="f-proj-status-' + i + '" value="' + escapeAttr(p.status || 'Completed') + '"></div>' +
+            '<div class="admin-field"><label>Gallery Images (8 images)</label>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;">' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_0\', \'gallery' + (i+1) + '_1\')"><p style="font-size:0.65rem;">Gallery 1</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_1\', \'gallery' + (i+1) + '_2\')"><p style="font-size:0.65rem;">Gallery 2</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_2\', \'gallery' + (i+1) + '_3\')"><p style="font-size:0.65rem;">Gallery 3</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_3\', \'gallery' + (i+1) + '_4\')"><p style="font-size:0.65rem;">Gallery 4</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_4\', \'gallery' + (i+1) + '_5\')"><p style="font-size:0.65rem;">Gallery 5</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_5\', \'gallery' + (i+1) + '_6\')"><p style="font-size:0.65rem;">Gallery 6</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_6\', \'gallery' + (i+1) + '_7\')"><p style="font-size:0.65rem;">Gallery 7</p></div>' +
+            '<div class="admin-file-upload" style="padding:0.8rem;"><input type="file" accept="image/*" onchange="handleImagePreview(this, \'galPrev' + i + '_7\', \'gallery' + (i+1) + '_8\')"><p style="font-size:0.65rem;">Gallery 8</p></div>' +
+
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-top:0.5rem;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_0" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_1" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_2" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_3" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_4" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_5" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_6" style="aspect-ratio:4/3;">' +
+            '<img class="admin-file-preview" id="galPrev' + i + '_7" style="aspect-ratio:4/3;">' +
+
+            '</div></div></div>';
+    });
+    document.getElementById('portfolioCards').innerHTML = html;
+}
+
+function addService() {
+    currentServices.push({ title: 'New Service', desc: 'Service description here...' });
+    renderServices();
+    showToast('Service added. Edit and Save.', 'success');
+}
+
+function deleteService(i) {
+    if (currentServices.length <= 1) { showToast('Must have at least 1 service.', 'error'); return; }
+    if (!confirm('Delete this service?')) return;
+    currentServices.splice(i, 1);
+    renderServices();
+    showToast('Service deleted. Click Save.', 'success');
+}
+
+function addProject() {
+    currentPortfolio.push({ name: 'New Project', category: 'Category', location: 'Location', desc: 'Project description here...', scope: 'Full Interior', area: '', status: 'Completed' });
+    renderPortfolio();
+    showToast('Project added. Edit and Save.', 'success');
+}
+
+function deleteProject(i) {
+    if (currentPortfolio.length <= 1) { showToast('Must have at least 1 project.', 'error'); return; }
+    if (!confirm('Delete this project?')) return;
+    currentPortfolio.splice(i, 1);
+    renderPortfolio();
+    showToast('Project deleted. Click Save.', 'success');
+}
+
+function syncFromFields() {
+    currentServices = [];
+    var svcEls = document.querySelectorAll('[id^="f-svc-title-"]');
+    svcEls.forEach(function(el, i) {
+        currentServices.push({ title: getVal('f-svc-title-' + i), desc: getVal('f-svc-desc-' + i) });
+    });
+    currentPortfolio = [];
+    var projEls = document.querySelectorAll('[id^="f-proj-name-"]');
+    projEls.forEach(function(el, i) {
+        currentPortfolio.push({ name: getVal('f-proj-name-' + i), category: getVal('f-proj-cat-' + i), location: getVal('f-proj-loc-' + i), desc: getVal('f-proj-desc-' + i), scope: getVal('f-proj-scope-' + i), area: getVal('f-proj-area-' + i), status: getVal('f-proj-status-' + i) });
+    });
+}
+
+function buildDynamicCards() {
+    renderServices();
+    renderPortfolio();
+
+    var processHTML = '';
+    defaultProcess.forEach(function(p, i) {
+        processHTML += '<div class="admin-card"><h4>Step 0' + (i+1) + '</h4>' +
+            '<div class="admin-field"><label>Title</label><input type="text" id="f-proc-title-' + i + '" value="' + escapeAttr(p.title) + '"></div>' +
+            '<div class="admin-field"><label>Description</label><textarea id="f-proc-desc-' + i + '" rows="3">' + escapeHTML(p.desc) + '</textarea></div></div>';
+    });
+    document.getElementById('processCards').innerHTML = processHTML;
+
+    currentTestimonials = defaultTestimonials.slice();
+    renderTestimonials();
+
+    var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (saved.services && saved.services.length) {
+        currentServices = saved.services;
+        renderServices();
+    }
+    if (saved.portfolio && saved.portfolio.length) {
+        currentPortfolio = saved.portfolio;
+        renderPortfolio();
+    }
+    if (saved.process) {
+        saved.process.forEach(function(p, i) {
+            setVal('f-proc-title-' + i, p.title);
+            setVal('f-proc-desc-' + i, p.desc);
+        });
+    }
+    if (saved.testimonials) {
+        currentTestimonials = saved.testimonials;
+        renderTestimonials();
+    }
+}
+
+function setVal(id, val) {
+    var el = document.getElementById(id);
+    if (el && val !== undefined) el.value = val;
+}
+
+function getVal(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+}
+
+function escapeAttr(str) { return str.replace(/"/g, '&quot;'); }
+function escapeHTML(str) { return str.replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+var currentTestimonials = [];
+function renderTestimonials() {
+    var html = '';
+    currentTestimonials.forEach(function(t, i) {
+        html += '<div class="admin-card"><div style="display:flex;justify-content:space-between;align-items:center;"><h4>Testimonial 0' + (i+1) + '</h4><button class="admin-btn admin-btn-danger" style="padding:0.4rem 0.8rem;font-size:0.55rem;" onclick="deleteTestimonial(' + i + ')">Delete</button></div>' +
+            '<div class="admin-field"><label>Client Name</label><input type="text" id="f-test-name-' + i + '" value="' + escapeAttr(t.name) + '"></div>' +
+            '<div class="admin-field"><label>Initials</label><input type="text" id="f-test-init-' + i + '" value="' + escapeAttr(t.initials) + '"></div>' +
+            '<div class="admin-field"><label>Location</label><input type="text" id="f-test-loc-' + i + '" value="' + escapeAttr(t.location) + '"></div>' +
+            '<div class="admin-field"><label>Quote</label><textarea id="f-test-text-' + i + '" rows="3">' + escapeHTML(t.text) + '</textarea></div></div>';
+    });
+    document.getElementById('testimonialCards').innerHTML = html;
+}
+function addTestimonial() {
+    syncTestimonialsFromFields();
+    currentTestimonials.push({ name: 'Client Name', initials: 'CN', location: 'City', text: 'Their review here...' });
+    renderTestimonials();
+    showToast('Testimonial added. Fill details and Save.', 'success');
+}
+function deleteTestimonial(i) {
+    syncTestimonialsFromFields();
+    currentTestimonials.splice(i, 1);
+    renderTestimonials();
+    showToast('Testimonial deleted. Click Save to apply.', 'success');
+}
+function syncTestimonialsFromFields() {
+    currentTestimonials = [];
+    var els = document.querySelectorAll('[id^="f-test-name-"]');
+    els.forEach(function(el, i) {
+        currentTestimonials.push({ name: getVal('f-test-name-' + i), initials: getVal('f-test-init-' + i), location: getVal('f-test-loc-' + i), text: getVal('f-test-text-' + i) });
+    });
+}
+
+function saveAll() {
+    var saveBtn = document.querySelector('.admin-btn-primary');
+    if (saveBtn) { saveBtn.classList.add('saving'); saveBtn.textContent = 'Saving...'; }
+    setTimeout(function() { doSave(saveBtn); }, 300);
+}
+function doSave(saveBtn) {
+    syncFromFields();
+    var data = {
+        hero: {
+            tag: getVal('f-hero-tag'),
+            line1: getVal('f-hero-line1'),
+            line2: getVal('f-hero-line2'),
+            line3: getVal('f-hero-line3'),
+            desc: getVal('f-hero-desc'),
+            projects: getVal('f-hero-projects'),
+            clients: getVal('f-hero-clients'),
+            cities: getVal('f-hero-cities')
+        },
+        about: {
+            years: getVal('f-about-years'),
+            heading: getVal('f-about-heading'),
+            p1: getVal('f-about-p1'),
+            p2: getVal('f-about-p2')
+        },
+        services: [],
+        portfolio: [],
+        process: [],
+        founder: {
+            quote: getVal('f-founder-quote'),
+            name: getVal('f-founder-name'),
+            role: getVal('f-founder-role'),
+            bio: getVal('f-founder-bio')
+        },
+        testimonials: [],
+        contact: {
+            pune: getVal('f-contact-pune'),
+            kolhapur: getVal('f-contact-kolhapur'),
+            phone: getVal('f-contact-phone'),
+            email: getVal('f-contact-email'),
+            wa: getVal('f-contact-wa'),
+            ig: getVal('f-social-ig'),
+            fb: getVal('f-social-fb'),
+            lin: getVal('f-social-in'),
+            yt: getVal('f-social-yt'),
+            pi: getVal('f-social-pi')
+        },
+        seo: {
+            title: getVal('f-seo-title'),
+            desc: getVal('f-seo-desc'),
+            keywords: getVal('f-seo-keywords')
+        },
+        servicesTitle: getVal('f-services-title'),
+        servicesDesc: getVal('f-services-desc'),
+        portfolioTitle: getVal('f-portfolio-title'),
+        processTitle: getVal('f-process-title')
+    };
+
+    for (var i = 0; i < currentServices.length; i++) {
+        var t = getVal('f-svc-title-' + i), d = getVal('f-svc-desc-' + i);
+        if (t) data.services.push({ title: t, desc: d });
+    }
+    for (var i = 0; i < currentPortfolio.length; i++) {
+        var n = getVal('f-proj-name-' + i);
+        if (n) data.portfolio.push({ name: n, category: getVal('f-proj-cat-' + i), location: getVal('f-proj-loc-' + i), desc: getVal('f-proj-desc-' + i), scope: getVal('f-proj-scope-' + i), area: getVal('f-proj-area-' + i), status: getVal('f-proj-status-' + i) });
+    }
+    for (var i = 0; i < 4; i++) {
+        data.process.push({ title: getVal('f-proc-title-' + i), desc: getVal('f-proc-desc-' + i) });
+    }
+    syncTestimonialsFromFields();
+    data.testimonials = currentTestimonials;
+
+    localStorage.setItem('spaceifyAdminData', JSON.stringify(data));
+    if (firebaseReady) {
+        try {
+            db.ref('siteContent').set(data);
+            db.ref('siteConfig').set({
+                wa: data.contact.wa || '',
+                ig: data.contact.ig || '',
+                fb: data.contact.fb || '',
+                lin: data.contact.lin || '',
+                yt: data.contact.yt || '',
+                pi: data.contact.pi || '',
+                phone: data.contact.phone || '',
+                email: data.contact.email || ''
+            });
+            showToast('Saved to Firebase + Local. Changes are live!', 'success');
+        } catch(e) {
+            showToast('Saved locally. Firebase error: ' + e.message, 'error');
+        }
+    } else {
+        showToast('Saved locally. Connect Firebase for live updates.', 'success');
+    }
+    if (saveBtn) { saveBtn.classList.remove('saving'); saveBtn.textContent = 'SAVE ALL CHANGES'; }
+}
+
+function loadSavedData() {
+    function applyData(saved) {
+        if (!saved) return;
+        if (saved.hero) {
+            setVal('f-hero-tag', saved.hero.tag);
+            setVal('f-hero-line1', saved.hero.line1);
+            setVal('f-hero-line2', saved.hero.line2);
+            setVal('f-hero-line3', saved.hero.line3);
+            setVal('f-hero-desc', saved.hero.desc);
+            setVal('f-hero-projects', saved.hero.projects);
+            setVal('f-hero-clients', saved.hero.clients);
+            setVal('f-hero-cities', saved.hero.cities);
+        }
+        if (saved.about) {
+            setVal('f-about-years', saved.about.years);
+            setVal('f-about-heading', saved.about.heading);
+            setVal('f-about-p1', saved.about.p1);
+            setVal('f-about-p2', saved.about.p2);
+        }
+        if (saved.founder) {
+            setVal('f-founder-quote', saved.founder.quote);
+            setVal('f-founder-name', saved.founder.name);
+            setVal('f-founder-role', saved.founder.role);
+            setVal('f-founder-bio', saved.founder.bio);
+        }
+        if (saved.contact) {
+            setVal('f-contact-pune', saved.contact.pune);
+            setVal('f-contact-kolhapur', saved.contact.kolhapur);
+            setVal('f-contact-phone', saved.contact.phone);
+            setVal('f-contact-email', saved.contact.email);
+            setVal('f-contact-wa', saved.contact.wa);
+            setVal('f-social-ig', saved.contact.ig);
+            setVal('f-social-fb', saved.contact.fb);
+            setVal('f-social-in', saved.contact.lin);
+            setVal('f-social-yt', saved.contact.yt);
+            setVal('f-social-pi', saved.contact.pi);
+        }
+        if (saved.seo) {
+            setVal('f-seo-title', saved.seo.title);
+            setVal('f-seo-desc', saved.seo.desc);
+            setVal('f-seo-keywords', saved.seo.keywords);
+        }
+        if (saved.servicesTitle) setVal('f-services-title', saved.servicesTitle);
+        if (saved.servicesDesc) setVal('f-services-desc', saved.servicesDesc);
+        if (saved.portfolioTitle) setVal('f-portfolio-title', saved.portfolioTitle);
+        if (saved.processTitle) setVal('f-process-title', saved.processTitle);
+        if (saved.services && saved.services.length) {
+            currentServices = saved.services;
+            renderServices();
+        }
+        if (saved.portfolio && saved.portfolio.length) {
+            currentPortfolio = saved.portfolio;
+            renderPortfolio();
+        }
+    }
+    if (firebaseReady) {
+        db.ref('siteContent').once('value').then(function(snap) {
+            var fbData = snap.val();
+            if (fbData) {
+                applyData(fbData);
+                showToast('Loaded from Firebase', 'success');
+            } else {
+                applyData(JSON.parse(localStorage.getItem('spaceifyAdminData') || '{}'));
+            }
+        }).catch(function() {
+            applyData(JSON.parse(localStorage.getItem('spaceifyAdminData') || '{}'));
+        });
+    } else {
+        applyData(JSON.parse(localStorage.getItem('spaceifyAdminData') || '{}'));
+    }
+}
+
+function resetAll() {
+    if (confirm('Are you sure? This will delete ALL saved changes and restore defaults.')) {
+        localStorage.removeItem('spaceifyAdminData');
+        if (firebaseReady) {
+            try {
+                db.ref('siteContent').remove();
+                db.ref('siteConfig').remove();
+            } catch(e) {}
+        }
+        showToast('All data reset to defaults. Reloading...', 'success');
+        setTimeout(function() { location.reload(); }, 1000);
+    }
+}
+
+function previewSite() {
+    window.open('index.html', '_blank');
+}
+
+function loadExistingImages() {
+    if (!firebaseReady) return;
+    db.ref('siteImages').once('value').then(function(snap) {
+        var imgs = snap.val();
+        if (!imgs) return;
+        var map = {
+            'about': 'aboutImgPreview',
+            'founder': 'founderImgPreview',
+            'heroPoster': 'heroPosterPreview'
+        };
+        for (var key in map) {
+            if (imgs[key]) {
+                var el = document.getElementById(map[key]);
+                if (el) { el.src = imgs[key]; el.style.display = 'block'; }
+            }
+        }
+        for (var i = 0; i < 6; i++) {
+            if (imgs['service' + (i+1)]) {
+                var sel = document.getElementById('svcPrev' + i);
+                if (sel) { sel.src = imgs['service' + (i+1)]; sel.style.display = 'block'; }
+            }
+            if (imgs['project' + (i+1)]) {
+                var el = document.getElementById('projPrev' + i);
+                if (el) { el.src = imgs['project' + (i+1)]; el.style.display = 'block'; }
+            }
+            for (var g = 0; g < 8; g++) {
+                var gkey = 'gallery' + (i+1) + '_' + (g+1);
+                if (imgs[gkey]) {
+                    var gel = document.getElementById('galPrev' + i + '_' + g);
+                    if (gel) { gel.src = imgs[gkey]; gel.style.display = 'block'; }
+                }
+            }
+        }
+    });
+}
+
+var IMGBB_API_KEY = '963aef735cb9d1a8414190466d6e1e1c';
+
+function handleImagePreview(input, previewId, key) {
+    if (!input.files || !input.files[0]) return;
+    var file = input.files[0];
+    var preview = document.getElementById(previewId);
+    var reader = new FileReader();
+    reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+    if (IMGBB_API_KEY === 'PLACEHOLDER') {
+        showToast('Image previewed. Add ImgBB API key for cloud upload.', 'success');
+        return;
+    }
+    showToast('Uploading image...', 'success');
+    var formData = new FormData();
+    formData.append('image', file);
+    formData.append('key', IMGBB_API_KEY);
+    fetch('https://api.imgbb.com/1/upload', { method: 'POST', body: formData })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (data.success) {
+            var url = data.data.url;
+            preview.src = url;
+            if (firebaseReady) {
+                db.ref('siteImages/' + key).set(url);
+                showToast('Image uploaded & saved! Live on website.', 'success');
+            } else {
+                showToast('Image uploaded but Firebase not connected.', 'error');
+            }
+        } else {
+            showToast('Upload failed. Try a smaller image.', 'error');
+        }
+    })
+    .catch(function(err) {
+        showToast('Upload error: ' + err.message, 'error');
+    });
+}
+
+function handleFilePreview(input, previewId, key) {
+    if (input.files && input.files[0]) {
+        showToast('Video cannot be uploaded online. Place file at assets/videos/hero-video.mp4 and redeploy.', 'success');
+    }
+}
+
+function showToast(msg, type) {
+    var toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.className = 'toast toast-' + type + ' show';
+    setTimeout(function() {
+        toast.classList.remove('show');
+    }, 3000);
+}
+
+function loadEnquiries() {
+    var list = document.getElementById('enquiriesList');
+    if (!firebaseReady) {
+        list.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">Firebase not connected. Add your Firebase config to see enquiries.</p>';
+        return;
+    }
+    db.ref('enquiries').orderByChild('timestamp').once('value').then(function(snap) {
+        var data = snap.val();
+        if (!data) {
+            list.innerHTML = '<p style="color:var(--text-muted);font-size:0.85rem;">No enquiries yet.</p>';
+            return;
+        }
+        var entries = [];
+        for (var key in data) { entries.push({ id: key, data: data[key] }); }
+        entries.reverse();
+        var html = '';
+        entries.forEach(function(entry) {
+            var d = entry.data;
+            var date = d.timestamp ? new Date(d.timestamp).toLocaleString('en-IN') : 'Unknown date';
+            html += '<div style="background:var(--bg-secondary);border:1px solid var(--border-light);padding:1.5rem;position:relative;">';
+            html += '<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;">';
+            html += '<div><strong style="font-size:1rem;">' + (d.name || 'No name') + '</strong>';
+            html += '<div style="font-size:0.7rem;color:var(--text-muted);margin-top:0.2rem;">' + date + '</div></div>';
+            html += '<button onclick="deleteEnquiry(\'' + entry.id + '\')" style="background:none;border:1px solid rgba(248,113,113,0.3);color:var(--danger);font-size:0.6rem;padding:0.4rem 0.8rem;cursor:pointer;letter-spacing:0.1em;text-transform:uppercase;font-family:var(--ff);">Delete</button>';
+            html += '</div>';
+            html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;font-size:0.82rem;">';
+            html += '<div><span style="color:var(--text-muted);">Phone:</span> <a href="tel:' + (d.phone || '') + '" style="color:var(--accent);">' + (d.phone || '-') + '</a></div>';
+            html += '<div><span style="color:var(--text-muted);">Email:</span> ' + (d.email || '-') + '</div>';
+            html += '<div><span style="color:var(--text-muted);">Project:</span> ' + (d.project || '-') + '</div>';
+            html += '<div><span style="color:var(--text-muted);">City:</span> ' + (d.city || '-') + '</div>';
+            html += '<div><span style="color:var(--text-muted);">Budget:</span> ' + (d.budget || '-') + '</div>';
+            html += '</div>';
+            if (d.message) {
+                html += '<div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border-light);font-size:0.85rem;color:var(--text-secondary);line-height:1.6;">' + d.message + '</div>';
+            }
+            html += '<a href="https://wa.me/' + (d.phone || '').replace(/[^0-9]/g,'') + '" target="_blank" style="display:inline-block;margin-top:1rem;padding:0.5rem 1.2rem;background:var(--accent);color:var(--bg-primary);font-size:0.6rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;">Reply on WhatsApp</a>';
+            html += '</div>';
+        });
+        list.innerHTML = html;
+    }).catch(function(e) {
+        list.innerHTML = '<p style="color:var(--danger);font-size:0.85rem;">Error loading enquiries: ' + e.message + '</p>';
+    });
+}
+
+function deleteEnquiry(id) {
+    if (confirm('Delete this enquiry?')) {
+        db.ref('enquiries/' + id).remove().then(function() {
+            showToast('Enquiry deleted', 'success');
+            loadEnquiries();
+        });
+    }
+}
+
+document.querySelectorAll('.admin-nav a').forEach(function(link) {
+    link.addEventListener('click', function() {
+        if (this.getAttribute('data-panel') === 'enquiries') {
+            setTimeout(loadEnquiries, 100);
+        }
+    });
+});
+</script>
+</body>
+</html>
